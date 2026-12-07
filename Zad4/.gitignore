@@ -1,0 +1,27 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# Build directories
+[Bb]in/
+[Oo]bj/
+x64/
+x86/
+Debug/
+Release/
+
+# Compiled files
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.obj
+*.idb
+*.tlog
+*.log
+*.recipe
+
+# Temporary files
+*.tmp
+*.bak
