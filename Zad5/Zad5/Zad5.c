@@ -1,46 +1,44 @@
-//5. Napisati program koji iz datoteke čita postfiks izraz i zatim korištenjem stoga računa rezultat. 
+//5. Napisati program koji iz datoteke cita postfiks izraz i zatim koristenjem stoga racuna rezultat.
 //Stog je potrebno realizirati preko vezane liste
 
-
 #define _CRT_SECURE_NO_WARNINGS
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 
 typedef struct Cvor {
     double vrijednost;
     struct Cvor* sljedeci;
 } Cvor;
 
+
 //dodavanje na vrh stoga
-int push(Cvor** vrh, double vrijednost) {  
+int push(Cvor* glava, double vrijednost) {
     Cvor* novi = (Cvor*)malloc(sizeof(Cvor));
 
     if (novi == NULL) {
-        printf("Greska pri alokaciji memorije");
+        printf("Greska pri alokaciji memorije\n");
         return 0;
     }
 
     novi->vrijednost = vrijednost;
-    novi->sljedeci = *vrh;
-    *vrh = novi;
+    novi->sljedeci = glava->sljedeci;
+    glava->sljedeci = novi;
 
     return 1;
 }
 
-//uklanjanje s vrha stoga 
-int pop(Cvor** vrh, double* vrijednost) {
-    if (*vrh == NULL) {
-        printf("Greska- prazan stog");
+//uklanjanje s vrha stoga
+int pop(Cvor* glava, double* vrijednost) {
+    if (glava->sljedeci == NULL) {
+        printf("Greska- prazan stog\n");
         return 0;
     }
 
-    Cvor* pomocni = *vrh;
+    Cvor* pomocni = glava->sljedeci;
 
     *vrijednost = pomocni->vrijednost;
-    *vrh = pomocni->sljedeci;
+    glava->sljedeci = pomocni->sljedeci;
 
     free(pomocni);
 
@@ -48,7 +46,7 @@ int pop(Cvor** vrh, double* vrijednost) {
 }
 
 int izracunajIzraz(FILE* datoteka, double* rezultat) {
-    Cvor* vrh = NULL;
+    Cvor glava = { 0, NULL };   //prazan cvor, stog prazan
     char znak[50];
     double a, b;
 
@@ -56,27 +54,26 @@ int izracunajIzraz(FILE* datoteka, double* rezultat) {
 
         //broj ide na stog
         if (znak[0] >= '0' && znak[0] <= '9') {
-            push(&vrh, atof(znak));    //str u double
+            push(&glava, atof(znak));    //str u double
         }
         else {
             //ako je operator, skida 2 broja
-            pop(&vrh, &b);
-            pop(&vrh, &a);
+            if (!pop(&glava, &b)) return 0;
+            if (!pop(&glava, &a)) return 0;
 
-            if (znak[0] == '+') 
-                push(&vrh, a + b);
-            if (znak[0] == '-') 
-                push(&vrh, a - b);
-            if (znak[0] == '*') 
-                push(&vrh, a * b);
-            if (znak[0] == '/') 
-                push(&vrh, a / b);
+            if (znak[0] == '+')
+                push(&glava, a + b);
+            if (znak[0] == '-')
+                push(&glava, a - b);
+            if (znak[0] == '*')
+                push(&glava, a * b);
+            if (znak[0] == '/')
+                push(&glava, a / b);
         }
     }
 
     //uzmi rezultat
-    pop(&vrh, rezultat);
-    return 1;
+    return pop(&glava, rezultat);
 }
 
 int main() {
@@ -86,12 +83,12 @@ int main() {
     datoteka = fopen("postfixdatoteka.txt", "r");
 
     if (datoteka == NULL) {
-        printf("Greska pri otvaranju datoteke");
+        printf("Greska pri otvaranju datoteke\n");
         return 1;
     }
 
     if (izracunajIzraz(datoteka, &rezultat)) {
-        printf("Rezultat: %f", rezultat);
+        printf("Rezultat: %f\n", rezultat);
     }
 
     fclose(datoteka);
